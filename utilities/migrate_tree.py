@@ -127,6 +127,10 @@ def create_children_items_on_cloud(project_key, parent, child_list, dry_run, ign
             else:
                 write_logging_server_response(response, message, True, ConnectionError)
 
+def make_iterable_batch(iterable, n=1):
+    l = len(iterable)
+    for ndx in range(0, l, n):
+        yield iterable[ndx:min(ndx + n, l)]
 
 def migrate_data_center_tree_to_cloud(project_key, tree_items_list, dry_run, ignore_missing_issues):
     replace_data_center_folders_like_an_issue_in_jira_cloud(project_key, tree_items_list, dry_run)
@@ -139,7 +143,8 @@ def migrate_data_center_tree_to_cloud(project_key, tree_items_list, dry_run, ign
         for parent in level_parents:
             child_list = [{"jiraIssueKey": child["issue_key"], "position": child["position"]}
                           for child in tree_items_list if child["parent"] == parent['issue_key']]
-            if parent["issue_key"] == -1:
-                create_root_children_on_cloud(project_key, parent, child_list, dry_run)
-            else:
-                create_children_items_on_cloud(project_key, parent, child_list, dry_run, ignore_missing_issues)
+            for child_list_batch in make_iterable_batch(child_list, 50):
+                if parent["issue_key"] == -1:
+                    create_root_children_on_cloud(project_key, parent, child_list_batch, dry_run)
+                else:
+                    create_children_items_on_cloud(project_key, parent, child_list_batch, dry_run, ignore_missing_issues)
