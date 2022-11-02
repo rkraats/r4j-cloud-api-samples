@@ -101,7 +101,7 @@ def generate_expected_tree_html(issue_process_list, project_key):
     current_level = 0
     final_level = 0
     for data in issue_process_list:
-        a_label = OPEN_A_FOLDER if "folder" in data.keys() else OPEN_A
+        a_label = OPEN_A_FOLDER if "is_folder" in data.keys() and data["is_folder"] == True else OPEN_A
         if data["level"] == current_level:
             report_html += create_item_on_current_level(data, a_label)
         if data['level'] > current_level:

@@ -66,7 +66,7 @@ def verify_all_data_center_tree_issues_in_cloud_instance(tree_items_list):
     start_at = 0
     issue_keys_and_summary_response = []
     tree_issues_list = [
-        tree_issue for tree_issue in tree_items_list if "folder_name" not in tree_issue.keys()]
+        tree_issue for tree_issue in tree_items_list if "is_folder" not in tree_issue.keys() or tree_issue["is_folder"] == False]
     request_iterator = math.ceil(len(tree_issues_list) / MAX_RESULTS)
     tree_items_key_list = tuple([tree_item['issue_key']
                                 for tree_item in tree_issues_list])
@@ -89,7 +89,8 @@ def verify_all_data_center_tree_issues_in_cloud_instance(tree_items_list):
             request_body["startAt"] = start_at
             issue_keys_and_summary_response += [{"issue_key": issue["key"], "summary": issue["fields"]["summary"]}
                                                 for issue in cloud_issues["issues"]]
-            message = f"Successfully retrieved {len(issue_keys_and_summary_response)} issues out of {tried_to_retrieve} requested starting with issue {(cloud_issues['startAt'] + 1)}"
+            issues_retrieved = len(cloud_issues["issues"])
+            message = f"Successfully retrieved {issues_retrieved} issues out of {tried_to_retrieve} requested starting with issue {(cloud_issues['startAt'] + 1)}"
             write_logging_server_response(response, message)
         else:
             # Try to get the response error message

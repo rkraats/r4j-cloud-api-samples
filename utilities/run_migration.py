@@ -9,7 +9,7 @@ LOG_FILE = "migration"
 
 
 def run_migration(project_key, dry_run, ignore_missing_issues):
-    initialize_logging(LOG_FILE)
+    initialize_logging(LOG_FILE + "-" + project_key)
 
     write_logging_simple_message(f"Migrating R4J tree from {DC_ENV.application_url} to {CLOUD_ENV.application_url} for {project_key}")
 
@@ -35,7 +35,7 @@ def run_migration(project_key, dry_run, ignore_missing_issues):
         else:
             write_logging_simple_message("!! WARNING !!: Some issues were not found in the Jira Cloud instance but migration will proceed anyway. See migration.log for details.")
     else:
-        write_logging_simple_message("All tree data center issues found on the Jira Cloud instance")
+        write_logging_simple_message("All Data Center tree issues found on the Jira Cloud instance")
 
     # Create the Folder issues in the Jira Cloud instance and create tree in R4J Cloud
     if dry_run:
@@ -48,6 +48,8 @@ def run_migration(project_key, dry_run, ignore_missing_issues):
     # Generate report HTML with expected tree structure
     if dry_run:
         deep_order_tree = sort_deep_order_tree(tree_items_list)
-        write_logging_simple_message("Expected tree HTML generating")
+        write_logging_simple_message("Finished migration. Creating summary HTML file")
         generate_expected_tree_html(deep_order_tree, project_key)
         open_report_html()
+    
+    write_logging_simple_message("Migration completed")
