@@ -13,11 +13,13 @@ This repository exemplifies how to migrate the tree structure from a Jira Server
 
 
 ## Pre-requisites
-* A Jira Server or Data Center instance with R4J 4.9 installed and a project containing an R4J Tree Structure
+* A Jira Server or Data Center instance with R4J 4.9* or greater installed and a project containing an R4J Tree Structure
 * A Jira Cloud instance with R4J installed
 * A project migrated to the Cloud using [Jira Cloud Migration Assistant](https://support.atlassian.com/migration/docs/use-the-jira-cloud-migration-assistant-to-migrate/) or [Jira Site import](https://support.atlassian.com/migration/docs/use-jira-site-import-to-migrate-from-server-to-cloud/) and activated in R4J for both instances.
 * The R4J Folder issue type is correctly configured in the Cloud instance. (See [R4J Folder configurations](https://easesolutions.atlassian.net/wiki/spaces/R4JC/pages/2114388135/Configuration#Folder-Issue-Type) )
 * The R4J Folder issue type is [associated with the project(s)](https://support.atlassian.com/jira-cloud-administration/docs/associate-issue-types-with-projects/) to be migrated
+
+*The script was tested and develop for R4J version 4.9 or greater. Nevertheless it might also work with older versions, but for these no tests were performed. We have reports of customers using versions 4.5 and 4.2.2 that successfully migrated their instances with this script.
 
 ## Setup the development machine
 1. Install Python 3.8.9 or greater [Python official documentation](https://www.python.org/downloads/release/python-389/)
