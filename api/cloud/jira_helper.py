@@ -10,8 +10,11 @@ def get_project_by_project_id_or_key(project_id_or_key):
     return jira_cloud_api.get_project_by_project_id_or_key(project_id_or_key)
 
 
-def create_issue(project, issue_type, issue_summary, dry_run):
+def create_issue(project, issue_type, issue_summary, dry_run, issue_description=""):
     request_body = {"fields": {"summary": issue_summary, "issuetype": {"id": issue_type}, "project": {"id": project}}}
+    if issue_description != "":
+        # See https://www.atlassian.com/blog/developer/creating-a-jira-cloud-issue-in-a-single-rest-call
+        request_body["fields"]["description"] = {"type": "doc", "version": 1, "content": [ {"type": "paragraph", "content": [ {"text": issue_description, "type": "text"} ] } ] }
     if dry_run:
         message = f"Created issue folder with the summary: {issue_summary}"
         write_logging_dry_run_message(message, request_body)

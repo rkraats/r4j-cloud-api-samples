@@ -44,8 +44,9 @@ def create_issue_folders_in_cloud(project_key, data_center_tree_folders, dry_run
         return cloud_tree_issue_folders
 
     for folder in data_center_tree_folders:
+        issue_description = folder["description"] if "description" in folder.keys() else ""
         response = cloud_jira_helper.create_issue(project_id, int(folder_issue_type), folder["summary"],
-                                                  dry_run=dry_run)
+                                                  dry_run=dry_run, issue_description=issue_description)
         if response is not None:
             if response.status_code == 201:
                 created_issue = response.json()

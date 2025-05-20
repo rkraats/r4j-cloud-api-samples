@@ -5,7 +5,7 @@ def read_and_process_tree_items(data_input, _data_output, level=1):
 
     position_increment = 0
     for folder in data_input["folders"]:
-        data_folders = {"id": folder["id"], "summary": folder["name"], "folders": folder["folders"], "issues": folder["issues"]}
+        data_folders = {"id": folder["id"], "summary": folder["name"], "description": folder["description"], "folders": folder["folders"], "issues": folder["issues"]}
 
         if "absolutePosition" in folder:
             position = folder["absolutePosition"]
@@ -13,7 +13,7 @@ def read_and_process_tree_items(data_input, _data_output, level=1):
             position = folder["position"]
             position_increment = position_increment + 1
 
-        _data_output.append({"parent": root, "id": folder["id"], "summary": folder["name"], "position": position, 
+        _data_output.append({"parent": root, "id": folder["id"], "summary": folder["name"], "description": folder["description"], "position": position,
                              "level": level, "is_folder": True})
         read_and_process_tree_items(data_folders, _data_output, level + 1)
 
