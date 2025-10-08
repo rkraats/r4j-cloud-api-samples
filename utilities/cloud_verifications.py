@@ -74,7 +74,7 @@ def verify_all_data_center_tree_issues_in_cloud_instance(tree_items_list):
                                        for tree_item in tree_issues_list]
 
     request_body = {"jql": f"issueKey in {tree_items_key_list}", "maxResults": MAX_RESULTS, "fields": ["summary",
-                    "issuetype"], "startAt": start_at}
+                    "issuetype"], "nextPageToken": None}
 
     not_found_issues = []
 
@@ -84,14 +84,16 @@ def verify_all_data_center_tree_issues_in_cloud_instance(tree_items_list):
 
         if response.status_code == 200:
             tried_to_retrieve = min(
-                len(issue_keys_and_summary_expected) - request_body["startAt"], MAX_RESULTS)
-            start_at += MAX_RESULTS
-            request_body["startAt"] = start_at
+                len(issue_keys_and_summary_expected) - start_at, MAX_RESULTS)
             issue_keys_and_summary_response += [{"issue_key": issue["key"], "summary": issue["fields"]["summary"]}
                                                 for issue in cloud_issues["issues"]]
             issues_retrieved = len(cloud_issues["issues"])
-            message = f"Successfully retrieved {issues_retrieved} issues out of {tried_to_retrieve} requested starting with issue {(cloud_issues['startAt'] + 1)}"
+            message = f"Successfully retrieved {issues_retrieved} issues out of {tried_to_retrieve} requested starting with issue {(start_at + 1)}"
             write_logging_server_response(response, message)
+            if cloud_issues["isLast"]:
+                break
+            request_body["nextPageToken"] = cloud_issues["nextPageToken"]
+            start_at += MAX_RESULTS
         else:
             # Try to get the response error message
             message = try_extend_error_message_with_response_object(

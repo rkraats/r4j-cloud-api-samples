@@ -42,7 +42,7 @@ class JiraCloudApi(Consumer):
 
     @headers({"Accept": "application/json", "Content-Type": "application/json"})
     @json
-    @post("{}{}".format(jira_endpoint, "search"))
+    @post("{}{}/jql".format(jira_endpoint, "search"))
     def search_for_issues_using_jql(self, body: Body):
         """Search issues through jql"""
 
