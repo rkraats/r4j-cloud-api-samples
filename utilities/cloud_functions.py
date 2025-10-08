@@ -7,26 +7,27 @@ MAX_RESULTS = 100
 
 def get_cloud_issue_folders(project_key, folder_issue_type_id):
     start_at = 0
-    total = 1
     folder_issue_type_name = cloud_jira_helper.get_issue_type_name(folder_issue_type_id)
     request_body = {"jql": f'issuetype = "{folder_issue_type_name}" and project = {project_key}',
-                    "maxResults": MAX_RESULTS, "fields": ["summary"], "startAt": start_at}
+                    "maxResults": MAX_RESULTS, "fields": ["summary"], "nextPageToken": None}
     cloud_issue_folders = []
-    while len(cloud_issue_folders) != total:
+    while True:
         response = cloud_jira_helper.search_for_issues_using_jql(request_body)
         cloud_issues = response.json()
         if response.status_code == 200:
-            total = cloud_issues["total"]
-            start_at += MAX_RESULTS
-            request_body["startAt"] = start_at
             cloud_issue_folders += [{"issue_key": issue["key"], "summary": issue["fields"]["summary"]}
                                     for issue in cloud_issues["issues"]]
-            message = f"Folder issues retrieved from {cloud_issues['startAt']} to {len(cloud_issue_folders)}" \
+            message = f"Folder issues retrieved from {start_at} to {len(cloud_issue_folders)}" \
                       f" in Jira Cloud instance"
             write_logging_server_response(response, message)
+            if cloud_issues["isLast"]:
+                break
+            request_body["nextPageToken"] = cloud_issues["nextPageToken"]
+            start_at += MAX_RESULTS
         else:
             message = "Could not retrieve the folder issues in Jira cloud instance"
             write_logging_server_response(response, message, True)
+            break
 
     return cloud_issue_folders
 
